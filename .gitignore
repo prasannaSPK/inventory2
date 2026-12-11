@@ -1,0 +1,15 @@
+node_modules/
+dist/
+target/
+.angular/
+.idea/
+*.iml
+.vscode/
+.env
+*.log
+.terraform/
+*.tfstate*
+*.tfvars
+!*.tfvars.example
+coverage/
+*.tsbuildinfo

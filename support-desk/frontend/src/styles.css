@@ -1,0 +1,16 @@
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; background: #f4f6fa; }
+.page { max-width: 1280px; margin: 24px auto; padding: 0 16px; }
+.spacer { flex: 1 1 auto; }
+.muted { color: #6b7280; }
+.small { font-size: 12px; }
+.chip { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; background: #e5e7eb; }
+.status-OPEN { background: #dbeafe; color: #1e40af; }
+.status-IN_PROGRESS { background: #fef3c7; color: #92400e; }
+.status-WAITING_ON_CUSTOMER { background: #ede9fe; color: #5b21b6; }
+.status-RESOLVED { background: #d1fae5; color: #065f46; }
+.status-CLOSED { background: #e5e7eb; color: #374151; }
+.prio-LOW { background: #f3f4f6; color: #4b5563; }
+.prio-MEDIUM { background: #e0f2fe; color: #075985; }
+.prio-HIGH { background: #ffedd5; color: #9a3412; }
+.prio-URGENT { background: #fee2e2; color: #991b1b; }

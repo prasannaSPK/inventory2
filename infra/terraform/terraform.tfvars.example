@@ -1,0 +1,16 @@
+# Copy to terraform.tfvars (git-ignored) and replace every placeholder.
+aws_account_id = "123456789012" # PLACEHOLDER
+aws_region     = "eu-central-1" # PLACEHOLDER
+environment    = "dev"
+
+acm_certificate_arn = "" # e.g. arn:aws:acm:<region>:<account>:certificate/<id>
+
+hosts = {
+  orders_ui   = "shop.example.com"
+  orders_api  = "api.shop.example.com"
+  support_ui  = "support.example.com"
+  support_api = "api.support.example.com"
+}
+
+image_tag     = "latest"
+desired_count = 1

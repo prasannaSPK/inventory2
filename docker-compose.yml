@@ -1,0 +1,77 @@
+# Local full stack: Postgres + 2 Spring Boot backends + 2 SPA frontends.
+#   cp .env.example .env && docker compose up --build
+# Order & Inventory UI:  http://localhost:3001   (API http://localhost:8081/swagger-ui.html)
+# Support Desk UI:       http://localhost:3002   (API http://localhost:8082/swagger-ui.html)
+name: flagship
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  order-backend:
+    build: ./order-inventory/backend
+    environment:
+      SERVER_PORT: 8081
+      DB_URL: jdbc:postgresql://postgres:5432/orders
+      DB_USERNAME: ${POSTGRES_USER:-postgres}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_PRIVATE_KEY: ${ORDERS_JWT_PRIVATE_KEY:-}
+      JWT_PUBLIC_KEY: ${ORDERS_JWT_PUBLIC_KEY:-}
+      COOKIE_SECURE: "false"
+      CORS_ALLOWED_ORIGINS: http://localhost:3001,http://localhost:5173
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  support-backend:
+    build: ./support-desk/backend
+    environment:
+      SERVER_PORT: 8082
+      DB_URL: jdbc:postgresql://postgres:5432/support
+      DB_USERNAME: ${POSTGRES_USER:-postgres}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_PRIVATE_KEY: ${SUPPORT_JWT_PRIVATE_KEY:-}
+      JWT_PUBLIC_KEY: ${SUPPORT_JWT_PUBLIC_KEY:-}
+      COOKIE_SECURE: "false"
+      CORS_ALLOWED_ORIGINS: http://localhost:3002,http://localhost:4200
+    ports:
+      - "8082:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  order-frontend:
+    build: ./order-inventory/frontend
+    environment:
+      API_URL: ${ORDERS_API_URL:-http://localhost:8081}
+    ports:
+      - "3001:80"
+    depends_on:
+      - order-backend
+
+  support-frontend:
+    build: ./support-desk/frontend
+    environment:
+      API_URL: ${SUPPORT_API_URL:-http://localhost:8082}
+    ports:
+      - "3002:80"
+    depends_on:
+      - support-backend
+
+volumes:
+  pgdata:
